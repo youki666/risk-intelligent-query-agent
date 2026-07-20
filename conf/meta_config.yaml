@@ -357,25 +357,30 @@ tables:
 # ============================================================
 # 风控业务指标
 # ============================================================
+# ID 由构建脚本自动推导：取 relevant_columns[0] 的表名作为前缀
+#   例: relevant_columns: ["fact_trade.trade_id", ...] → id = fact_trade.大额交易笔数
+#   relevant_columns 需包含: 聚合目标列 + 过滤条件列 + JOIN 外键列
+# ============================================================
 metrics:
+  # ----- S1 异常交易监控 -----
   - name: "大额交易笔数"
-    description: "单笔成交金额超过500万的交易笔数统计"
-    relevant_columns: ["fact_trade.trade_amount"]
+    description: "单笔成交金额超过500万的交易笔数"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.trade_amount"]
     alias: ["大额交易", "大额成交", "大单笔数"]
 
   - name: "大额交易总额"
-    description: "单笔成交金额超过500万的交易总额汇总"
+    description: "单笔成交金额超过500万的交易金额总和"
     relevant_columns: ["fact_trade.trade_amount"]
     alias: ["大额成交金额", "大单总额"]
 
   - name: "异常交易笔数"
     description: "被标记为异常（is_abnormal=1）的交易笔数"
-    relevant_columns: ["fact_trade.is_abnormal", "fact_trade.trade_id"]
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.is_abnormal"]
     alias: ["异常交易", "异常笔数", "可疑交易笔数"]
 
   - name: "异常交易占比"
-    description: "异常交易笔数占总交易笔数的比例"
-    relevant_columns: ["fact_trade.is_abnormal"]
+    description: "异常交易笔数占总交易笔数的比例，用于评估整体交易健康度"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.is_abnormal"]
     alias: ["异常比例", "异常交易率"]
 
   - name: "总成交金额"
@@ -398,32 +403,44 @@ metrics:
     relevant_columns: ["fact_trade.trade_amount", "fact_trade.trade_type"]
     alias: ["买入金额", "买入总金额"]
 
-  - name: "融资余额合计"
-    description: "所有信用账户的融资余额总和，用于两融风控监控"
-    relevant_columns: ["dim_account.margin_balance"]
-    alias: ["两融余额", "融资余额", "margin_total"]
-
-  - name: "客户总资产"
-    description: "客户在所有账户中的总资产，用于适当性管理和集中度监控"
-    relevant_columns: ["dim_account.total_asset"]
-    alias: ["总资产", "资产规模", "客户资产"]
-
-  - name: "休眠账户交易笔数"
-    description: "状态为休眠的账户发生的交易笔数，是反洗钱关注指标"
-    relevant_columns: ["fact_trade.trade_id", "dim_account.status"]
-    alias: ["休眠账户交易", "睡眠户交易"]
-
-  - name: "冻结账户交易笔数"
-    description: "状态为冻结的账户发生的交易笔数，监控异常操作风险"
-    relevant_columns: ["fact_trade.trade_id", "dim_account.status"]
-    alias: ["冻结账户交易", "冻结户交易"]
-
   - name: "对倒交易笔数"
-    description: "异常原因为对倒的交易笔数，属于市场操纵识别"
-    relevant_columns: ["fact_trade.abnormal_reason", "fact_trade.trade_id"]
+    description: "异常原因为「对倒」的交易笔数，属于市场操纵识别"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.abnormal_reason"]
     alias: ["对倒交易", "自买自卖", "对倒"]
 
   - name: "尾市交易笔数"
-    description: "异常原因为尾市拉升的交易笔数，属于市场操纵识别"
-    relevant_columns: ["fact_trade.abnormal_reason", "fact_trade.trade_id", "fact_trade.trade_time"]
+    description: "异常原因为「尾市拉升」的交易笔数，属于市场操纵识别"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.abnormal_reason"]
     alias: ["尾市拉升", "尾盘异动"]
+
+  - name: "量化交易笔数"
+    description: "通过量化渠道发起的交易笔数，用于监控程序化交易风险"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.trade_channel"]
+    alias: ["量化交易", "程序化交易", "量化笔数"]
+
+  # ----- S3 信用风险监控 -----
+  - name: "休眠账户交易笔数"
+    description: "状态为休眠的账户发生的交易笔数，反洗钱关注指标，需 JOIN dim_account"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.account_id", "dim_account.account_id", "dim_account.status"]
+    alias: ["休眠账户交易", "睡眠户交易"]
+
+  - name: "冻结账户交易笔数"
+    description: "状态为冻结的账户发生的交易笔数，监控异常操作风险，需 JOIN dim_account"
+    relevant_columns: ["fact_trade.trade_id", "fact_trade.account_id", "dim_account.account_id", "dim_account.status"]
+    alias: ["冻结账户交易", "冻结户交易"]
+
+  - name: "融资余额合计"
+    description: "所有信用账户的融资余额总和，用于两融风控监控"
+    relevant_columns: ["dim_account.margin_balance", "dim_account.account_type"]
+    alias: ["两融余额", "融资余额", "margin_total"]
+
+  - name: "客户总资产"
+    description: "所有客户的总资产合计，用于适当性管理和集中度监控"
+    relevant_columns: ["dim_account.total_asset"]
+    alias: ["总资产", "资产规模", "客户资产"]
+
+  # ----- S5 合规监控 -----
+  - name: "高风险客户数"
+    description: "风险等级为「高」的客户数量"
+    relevant_columns: ["dim_customer.customer_id", "dim_customer.risk_level"]
+    alias: ["高风险客户", "高风险人数"]

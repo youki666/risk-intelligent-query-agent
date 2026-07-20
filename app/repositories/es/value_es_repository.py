@@ -36,6 +36,10 @@ class ValueESRepository:
         if not await self.client.indices.exists(index=self.index_name):
             await self.client.indices.create(index=self.index_name, mappings=self.index_mappings)
 
+    async def delete_index(self):
+        if await self.client.indices.exists(index=self.index_name):
+            await self.client.indices.delete(index=self.index_name)
+
     async def index(self, value_infos: list[ValueInfo], batch_size=20):
         if not value_infos:
             return

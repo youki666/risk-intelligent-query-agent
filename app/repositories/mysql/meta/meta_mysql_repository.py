@@ -6,6 +6,8 @@ from app.entities.column_metric import ColumnMetric
 from app.entities.metric_info import MetricInfo
 from app.entities.table_info import TableInfo
 from app.models.column_info import ColumnInfoMySQL
+from app.models.column_metric import ColumnMetricMySQL
+from app.models.metric_info import MetricInfoMySQL
 from app.models.table_info import TableInfoMySQL
 from app.repositories.mysql.meta.mappers.column_info_mapper import ColumnInfoMapper
 from app.repositories.mysql.meta.mappers.column_metric_mapper import ColumnMetricMapper
@@ -16,6 +18,14 @@ from app.repositories.mysql.meta.mappers.table_info_mapper import TableInfoMappe
 class MetaMySQLRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
+
+    async def delete_all(self):
+        """清空所有元数据表（按外键依赖顺序删除）"""
+        await self.session.execute(text("DELETE FROM column_metric"))
+        await self.session.execute(text("DELETE FROM metric_info"))
+        await self.session.execute(text("DELETE FROM column_info"))
+        await self.session.execute(text("DELETE FROM table_info"))
+        await self.session.commit()
 
     async def save_table_infos(self, table_infos: list[TableInfo]):
         for table_info in table_infos:

@@ -8,8 +8,8 @@ from app.conf.app_config import app_config
 from app.entities.entity_info import EntityInfo
 
 
-def _hex_to_uuid(hex_id: str) -> str:
-    return str(uuid.UUID(hex=hex_id.zfill(32)))
+def _str_to_uuid(id_str: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, id_str))
 
 
 class EntityQdrantRepository:
@@ -28,11 +28,15 @@ class EntityQdrantRepository:
                 ),
             )
 
+    async def delete_collection(self):
+        if await self.client.collection_exists(self.collection_name):
+            await self.client.delete_collection(self.collection_name)
+
     async def upsert(
         self, ids: list[str], embeddings: list[list[float]], payloads: list[dict], batch_size: int = 10,
     ):
         points: list[PointStruct] = [
-            PointStruct(id=_hex_to_uuid(id), vector=embedding, payload=payload)
+            PointStruct(id=_str_to_uuid(id), vector=embedding, payload=payload)
             for id, embedding, payload in zip(ids, embeddings, payloads)
         ]
         for i in range(0, len(points), batch_size):

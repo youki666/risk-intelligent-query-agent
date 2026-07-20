@@ -7,8 +7,8 @@
 - Elasticsearch（字段取值全文检索、风控实体全文检索）
 """
 
+import argparse
 import asyncio
-import hashlib
 from typing import Any
 
 from app.clients.embedding_client_manager import embedding_client_manager
@@ -33,22 +33,29 @@ from app.repositories.qdrant.entity_qdrant_repository import EntityQdrantReposit
 from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
 
 
-def _make_id(*parts: str) -> str:
-    raw = "-".join(parts)
-    return hashlib.md5(raw.encode()).hexdigest()[:12]
+def _col_id(table_name: str, col_name: str) -> str:
+    return f"{table_name}.{col_name}"
+
+
+def _metric_id(metric_name: str, relevant_columns: list[str]) -> str:
+    """从 relevant_columns 首列推导指标归属表，生成 表名.指标名 格式的 ID"""
+    if relevant_columns:
+        first = relevant_columns[0]
+        if "." in first:
+            return f"{first.split('.')[0]}.{metric_name}"
+    return metric_name
 
 
 def _build_column_entity(col: Any, table_name: str) -> ColumnInfo:
-    column_id = _make_id(table_name, col.name)
     return ColumnInfo(
-        id=column_id,
+        id=_col_id(table_name, col.name),
         name=col.name,
         type=col.type,
         role=col.role,
         examples=list(col.examples) if col.examples else [],
         description=col.description,
         alias=list(col.alias) if col.alias else [],
-        table_id=_make_id(table_name),
+        table_id=table_name,
     )
 
 
@@ -69,7 +76,7 @@ RISK_ENTITIES = [
 ]
 
 
-async def build():
+async def build(clean: bool = False):
     qdrant_client_manager.init()
     embedding_client_manager.init()
     es_client_manager.init()
@@ -82,6 +89,15 @@ async def build():
         entity_qdrant_repo = EntityQdrantRepository(qdrant_client_manager.client)
         value_repo = ValueESRepository(es_client_manager.client)
         entity_es_repo = EntityESRepository(es_client_manager.client)
+
+        if clean:
+            print("清空旧数据...")
+            await meta_repo.delete_all()
+            await col_repo.delete_collection()
+            await metric_repo.delete_collection()
+            await entity_qdrant_repo.delete_collection()
+            await value_repo.delete_index()
+            await entity_es_repo.delete_index()
 
         # 确保所有集合/索引存在
         await col_repo.ensure_collection()
@@ -97,7 +113,7 @@ async def build():
         table_infos = []
         for table in config.tables:
             table_infos.append(TableInfo(
-                id=_make_id(table.name),
+                id=table.name,
                 name=table.name,
                 role=table.role,
                 description=table.description,
@@ -114,7 +130,6 @@ async def build():
         value_infos = []
 
         for table in config.tables:
-            table_id = _make_id(table.name)
             for col in table.columns:
                 entity = _build_column_entity(col, table.name)
                 column_infos.append(entity)
@@ -127,12 +142,12 @@ async def build():
                     "id": entity.id, "name": entity.name, "type": entity.type,
                     "role": entity.role, "examples": entity.examples,
                     "description": entity.description, "alias": entity.alias,
-                    "table_id": table_id,
+                    "table_id": table.name,
                 })
 
                 for example in col.examples if col.examples else []:
                     value_infos.append(ValueInfo(
-                        id=_make_id(table.name, col.name, str(example)),
+                        id=f"{table.name}.{col.name}.{example}",
                         value=str(example),
                         column_id=entity.id,
                     ))
@@ -155,10 +170,11 @@ async def build():
         metric_payloads = []
 
         for metric in config.metrics:
-            metric_id = _make_id(metric.name)
+            relevant_cols = list(metric.relevant_columns) if metric.relevant_columns else []
+            metric_id = _metric_id(metric.name, relevant_cols)
             entity = MetricInfo(
                 id=metric_id, name=metric.name, description=metric.description,
-                relevant_columns=list(metric.relevant_columns) if metric.relevant_columns else [],
+                relevant_columns=relevant_cols,
                 alias=list(metric.alias) if metric.alias else [],
             )
             metric_infos.append(entity)
@@ -181,13 +197,14 @@ async def build():
         # ===== 3.5 写入指标-字段关联 =====
         column_metrics = []
         for metric in config.metrics:
-            metric_id = _make_id(metric.name)
-            for col_ref in (metric.relevant_columns or []):
+            relevant_cols = list(metric.relevant_columns) if metric.relevant_columns else []
+            metric_id = _metric_id(metric.name, relevant_cols)
+            for col_ref in relevant_cols:
                 if "." in col_ref:
                     table_name, col_name = col_ref.split(".", 1)
-                    column_id = _make_id(table_name, col_name)
+                    column_id = f"{table_name}.{col_name}"
                 else:
-                    column_id = _make_id(col_ref)
+                    column_id = col_ref
                 column_metrics.append(ColumnMetric(column_id=column_id, metric_id=metric_id))
 
         if column_metrics:
@@ -202,7 +219,7 @@ async def build():
         entity_payloads = []
 
         for ent in RISK_ENTITIES:
-            entity_id = _make_id(ent["entity_type"], ent["entity_value"])
+            entity_id = f"{ent['entity_type']}.{ent['entity_value']}"
             entity = EntityInfo(
                 id=entity_id,
                 entity_type=ent["entity_type"],
@@ -244,4 +261,7 @@ async def build():
 
 
 if __name__ == "__main__":
-    asyncio.run(build())
+    parser = argparse.ArgumentParser(description="构建风控元数据知识库")
+    parser.add_argument("--clean", "-c", action="store_true", help="清空旧的 Qdrant 集合和 ES 索引后重建")
+    args = parser.parse_args()
+    asyncio.run(build(clean=args.clean))

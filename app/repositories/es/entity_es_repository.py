@@ -49,6 +49,10 @@ class EntityESRepository:
         if not await self.client.indices.exists(index=self.index_name):
             await self.client.indices.create(index=self.index_name, mappings=self.index_mappings)
 
+    async def delete_index(self):
+        if await self.client.indices.exists(index=self.index_name):
+            await self.client.indices.delete(index=self.index_name)
+
     async def index(self, entity_infos: list[EntityInfo], batch_size=20):
         if not entity_infos:
             return

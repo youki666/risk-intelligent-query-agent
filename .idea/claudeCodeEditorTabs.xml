@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeEditorTabs">
+    <option name="activeSessionId" value="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" />
+    <option name="openSessionIds">
+      <list>
+        <option value="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" />
+      </list>
+    </option>
+    <option name="sessionPaths">
+      <map>
+        <entry key="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" value="/sessions/aad9b08a-e92f-4e0d-93af-731009ea1170" />
+      </map>
+    </option>
+    <option name="sessionTitles">
+      <map>
+        <entry key="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" value="python -m app.scripts.build_meta_knowledge -c conf" />
+      </map>
+    </option>
+  </component>
+</project>

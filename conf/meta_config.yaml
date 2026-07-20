@@ -1,0 +1,429 @@
+# ============================================================
+# 券商智能风控取数系统 — 元数据知识库定义
+# ============================================================
+
+tables:
+  # ----- 维度表 -----
+  - name: dim_branch
+    role: dim
+    description: "营业部/机构维度表，存储分支机构基本信息"
+    columns:
+      - name: branch_id
+        type: VARCHAR(20)
+        role: primary_key
+        examples: ["BJ003", "SH001"]
+        description: "营业部编号"
+        alias: ["营业部ID", "分支机构ID", "branch_id"]
+      - name: branch_name
+        type: VARCHAR(100)
+        role: dimension
+        examples: ["北京中关村营业部", "上海陆家嘴营业部"]
+        description: "营业部名称"
+        alias: ["营业部名称", "分支机构名称", "branch_name"]
+      - name: region
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["华北", "华东", "华南", "西南", "华中"]
+        description: "所属区域"
+        alias: ["区域", "大区", "region"]
+      - name: province
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["北京市", "上海市", "广东省"]
+        description: "省份"
+        alias: ["省份", "省", "province"]
+      - name: city
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["北京", "上海", "深圳"]
+        description: "城市"
+        alias: ["城市", "city"]
+      - name: branch_type
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["营业部", "分公司", "总部"]
+        description: "机构类型"
+        alias: ["机构类型", "branch_type"]
+
+  - name: dim_customer
+    role: dim
+    description: "客户维度表，存储客户基本信息和风控标签"
+    columns:
+      - name: customer_id
+        type: VARCHAR(20)
+        role: primary_key
+        examples: ["C001", "C002"]
+        description: "客户编号"
+        alias: ["客户ID", "客户编号", "customer_id"]
+      - name: customer_name
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["张伟", "王芳", "龙腾资本"]
+        description: "客户姓名/名称"
+        alias: ["客户姓名", "客户名称", "customer_name"]
+      - name: cert_type
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["身份证", "护照", "营业执照"]
+        description: "证件类型"
+        alias: ["证件类型", "cert_type"]
+      - name: cert_no
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["110101199001011234"]
+        description: "证件号码"
+        alias: ["证件号码", "身份证号", "cert_no"]
+      - name: phone
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["13800138001"]
+        description: "手机号"
+        alias: ["手机号", "联系电话", "phone"]
+      - name: gender
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["男", "女"]
+        description: "性别"
+        alias: ["性别", "gender"]
+      - name: risk_level
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["高", "中", "低"]
+        description: "客户风险等级"
+        alias: ["风险等级", "客户风险等级", "risk_level"]
+      - name: customer_type
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["个人", "机构"]
+        description: "客户类型"
+        alias: ["客户类型", "customer_type"]
+      - name: branch_id
+        type: VARCHAR(20)
+        role: foreign_key
+        examples: ["BJ003", "SH001"]
+        description: "归属营业部编号"
+        alias: ["归属营业部", "营业部ID", "branch_id"]
+      - name: open_date
+        type: INT
+        role: foreign_key
+        examples: ["20200101"]
+        description: "开户日期"
+        alias: ["开户日期", "open_date"]
+      - name: status
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["正常", "休眠", "冻结", "注销"]
+        description: "账户状态"
+        alias: ["账户状态", "客户状态", "status"]
+
+  - name: dim_account
+    role: dim
+    description: "资金账户表，存储客户交易账户和资产信息"
+    columns:
+      - name: account_id
+        type: VARCHAR(20)
+        role: primary_key
+        examples: ["A001", "A002"]
+        description: "资金账户ID"
+        alias: ["账户ID", "资金账户ID", "account_id"]
+      - name: account_no
+        type: VARCHAR(30)
+        role: dimension
+        examples: ["8800001001", "8800001002"]
+        description: "资金账号"
+        alias: ["资金账号", "账号", "account_no"]
+      - name: account_type
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["普通", "信用", "期权"]
+        description: "账户类型"
+        alias: ["账户类型", "account_type"]
+      - name: customer_id
+        type: VARCHAR(20)
+        role: foreign_key
+        examples: ["C001"]
+        description: "关联客户编号"
+        alias: ["客户ID", "customer_id"]
+      - name: branch_id
+        type: VARCHAR(20)
+        role: foreign_key
+        examples: ["BJ003"]
+        description: "开户营业部"
+        alias: ["开户营业部", "branch_id"]
+      - name: open_date
+        type: INT
+        role: foreign_key
+        examples: ["20200101"]
+        description: "开户日期，关联 dim_date"
+        alias: ["开户日期", "open_date"]
+      - name: status
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["正常", "休眠", "冻结"]
+        description: "账户状态"
+        alias: ["账户状态", "status"]
+      - name: total_asset
+        type: DECIMAL(18,2)
+        role: measure
+        examples: ["5000000.00", "800000000.00"]
+        description: "总资产"
+        alias: ["总资产", "资产规模", "total_asset"]
+      - name: margin_balance
+        type: DECIMAL(18,2)
+        role: measure
+        examples: ["2000000.00", "200000000.00"]
+        description: "融资余额"
+        alias: ["融资余额", "两融余额", "margin_balance"]
+
+  - name: dim_security
+    role: dim
+    description: "证券维度表，存储证券基本信息和风控标签"
+    columns:
+      - name: security_id
+        type: VARCHAR(20)
+        role: primary_key
+        examples: ["S001", "S003"]
+        description: "证券ID"
+        alias: ["证券ID", "security_id"]
+      - name: security_code
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["600000", "000858"]
+        description: "证券代码"
+        alias: ["证券代码", "股票代码", "security_code"]
+      - name: security_name
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["浦发银行", "贵州茅台", "*ST瑞德"]
+        description: "证券名称"
+        alias: ["证券名称", "股票名称", "security_name"]
+      - name: security_type
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["股票", "债券", "基金", "ETF"]
+        description: "证券类型"
+        alias: ["证券类型", "security_type"]
+      - name: market
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["沪市", "深市"]
+        description: "所属市场"
+        alias: ["市场", "交易所", "market"]
+      - name: industry
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["银行", "食品饮料", "新能源"]
+        description: "所属行业"
+        alias: ["行业", "板块", "industry"]
+      - name: risk_tag
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["正常", "ST", "高风险"]
+        description: "风控标签"
+        alias: ["风控标签", "风险标记", "risk_tag"]
+      - name: is_self_trade
+        type: TINYINT
+        role: dimension
+        examples: ["0", "1"]
+        description: "是否自营持仓标的"
+        alias: ["自营标的", "自营持仓", "is_self_trade"]
+
+  - name: dim_date
+    role: dim
+    description: "日期维度表"
+    columns:
+      - name: date_id
+        type: INT
+        role: primary_key
+        examples: ["20250720"]
+        description: "日期编号"
+        alias: ["日期ID", "日期", "date_id"]
+      - name: year
+        type: INT
+        role: dimension
+        examples: ["2025"]
+        description: "年份"
+        alias: ["年", "年份", "year"]
+      - name: quarter
+        type: VARCHAR(2)
+        role: dimension
+        examples: ["Q1", "Q2", "Q3"]
+        description: "季度"
+        alias: ["季度", "quarter"]
+      - name: month
+        type: INT
+        role: dimension
+        examples: ["7", "3"]
+        description: "月份"
+        alias: ["月", "月份", "month"]
+      - name: day
+        type: INT
+        role: dimension
+        examples: ["1", "20"]
+        description: "日"
+        alias: ["日", "day"]
+      - name: is_weekend
+        type: TINYINT
+        role: dimension
+        examples: ["0", "1"]
+        description: "是否周末"
+        alias: ["周末", "is_weekend"]
+      - name: is_holiday
+        type: TINYINT
+        role: dimension
+        examples: ["0", "1"]
+        description: "是否节假日"
+        alias: ["节假日", "is_holiday"]
+
+  # ----- 事实表 -----
+  - name: fact_trade
+    role: fact
+    description: "交易事实表，记录每一笔交易委托明细，是风控分析的核心事实表"
+    columns:
+      - name: trade_id
+        type: VARCHAR(30)
+        role: primary_key
+        examples: ["TRD20250714001"]
+        description: "交易记录ID"
+        alias: ["交易ID", "成交编号", "trade_id"]
+      - name: account_id
+        type: VARCHAR(20)
+        role: foreign_key
+        examples: ["A001"]
+        description: "资金账户ID"
+        alias: ["账户ID", "account_id"]
+      - name: security_id
+        type: VARCHAR(20)
+        role: foreign_key
+        examples: ["S001"]
+        description: "证券ID"
+        alias: ["证券ID", "security_id"]
+      - name: date_id
+        type: INT
+        role: foreign_key
+        examples: ["20250714"]
+        description: "交易日期"
+        alias: ["交易日期", "date_id"]
+      - name: trade_type
+        type: VARCHAR(10)
+        role: dimension
+        examples: ["买入", "卖出"]
+        description: "买卖方向"
+        alias: ["买卖方向", "交易方向", "trade_type"]
+      - name: trade_price
+        type: DECIMAL(18,4)
+        role: measure
+        examples: ["12.5000", "1800.0000"]
+        description: "成交均价"
+        alias: ["成交均价", "成交价", "交易价格", "trade_price"]
+      - name: trade_volume
+        type: BIGINT
+        role: measure
+        examples: ["10000", "100000"]
+        description: "成交数量（股）"
+        alias: ["成交数量", "成交量", "交易量", "trade_volume"]
+      - name: trade_amount
+        type: DECIMAL(18,2)
+        role: measure
+        examples: ["125000.00", "7200000.00", "181000000.00"]
+        description: "成交金额"
+        alias: ["成交金额", "交易金额", "交易额", "trade_amount"]
+      - name: trade_channel
+        type: VARCHAR(20)
+        role: dimension
+        examples: ["柜台", "网上", "手机", "量化"]
+        description: "交易渠道"
+        alias: ["交易渠道", "渠道", "trade_channel"]
+      - name: trade_time
+        type: DATETIME
+        role: dimension
+        examples: ["2025-07-14 09:35:00"]
+        description: "成交时间"
+        alias: ["成交时间", "交易时间", "trade_time"]
+      - name: is_abnormal
+        type: TINYINT
+        role: dimension
+        examples: ["0", "1"]
+        description: "是否异常交易标记"
+        alias: ["异常标记", "is_abnormal"]
+      - name: abnormal_reason
+        type: VARCHAR(50)
+        role: dimension
+        examples: ["大额", "对倒", "尾市拉升", "休眠账户大额", "冻结账户交易"]
+        description: "异常原因分类"
+        alias: ["异常原因", "abnormal_reason"]
+
+
+# ============================================================
+# 风控业务指标
+# ============================================================
+metrics:
+  - name: "大额交易笔数"
+    description: "单笔成交金额超过500万的交易笔数统计"
+    relevant_columns: ["fact_trade.trade_amount"]
+    alias: ["大额交易", "大额成交", "大单笔数"]
+
+  - name: "大额交易总额"
+    description: "单笔成交金额超过500万的交易总额汇总"
+    relevant_columns: ["fact_trade.trade_amount"]
+    alias: ["大额成交金额", "大单总额"]
+
+  - name: "异常交易笔数"
+    description: "被标记为异常（is_abnormal=1）的交易笔数"
+    relevant_columns: ["fact_trade.is_abnormal", "fact_trade.trade_id"]
+    alias: ["异常交易", "异常笔数", "可疑交易笔数"]
+
+  - name: "异常交易占比"
+    description: "异常交易笔数占总交易笔数的比例"
+    relevant_columns: ["fact_trade.is_abnormal"]
+    alias: ["异常比例", "异常交易率"]
+
+  - name: "总成交金额"
+    description: "所有交易的成交金额总和"
+    relevant_columns: ["fact_trade.trade_amount"]
+    alias: ["总成交额", "总交易额", "总交易金额"]
+
+  - name: "总成交笔数"
+    description: "所有交易的总笔数"
+    relevant_columns: ["fact_trade.trade_id"]
+    alias: ["成交笔数", "总笔数", "交易笔数"]
+
+  - name: "卖出总额"
+    description: "所有卖出交易的成交金额总和"
+    relevant_columns: ["fact_trade.trade_amount", "fact_trade.trade_type"]
+    alias: ["卖出金额", "卖出总金额"]
+
+  - name: "买入总额"
+    description: "所有买入交易的成交金额总和"
+    relevant_columns: ["fact_trade.trade_amount", "fact_trade.trade_type"]
+    alias: ["买入金额", "买入总金额"]
+
+  - name: "融资余额合计"
+    description: "所有信用账户的融资余额总和，用于两融风控监控"
+    relevant_columns: ["dim_account.margin_balance"]
+    alias: ["两融余额", "融资余额", "margin_total"]
+
+  - name: "客户总资产"
+    description: "客户在所有账户中的总资产，用于适当性管理和集中度监控"
+    relevant_columns: ["dim_account.total_asset"]
+    alias: ["总资产", "资产规模", "客户资产"]
+
+  - name: "休眠账户交易笔数"
+    description: "状态为休眠的账户发生的交易笔数，是反洗钱关注指标"
+    relevant_columns: ["fact_trade.trade_id", "dim_account.status"]
+    alias: ["休眠账户交易", "睡眠户交易"]
+
+  - name: "冻结账户交易笔数"
+    description: "状态为冻结的账户发生的交易笔数，监控异常操作风险"
+    relevant_columns: ["fact_trade.trade_id", "dim_account.status"]
+    alias: ["冻结账户交易", "冻结户交易"]
+
+  - name: "对倒交易笔数"
+    description: "异常原因为对倒的交易笔数，属于市场操纵识别"
+    relevant_columns: ["fact_trade.abnormal_reason", "fact_trade.trade_id"]
+    alias: ["对倒交易", "自买自卖", "对倒"]
+
+  - name: "尾市交易笔数"
+    description: "异常原因为尾市拉升的交易笔数，属于市场操纵识别"
+    relevant_columns: ["fact_trade.abnormal_reason", "fact_trade.trade_id", "fact_trade.trade_time"]
+    alias: ["尾市拉升", "尾盘异动"]

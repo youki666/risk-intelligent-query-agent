@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Logs
+logs/
+*.log
+docker
+
+frontend/node_modules
+frontend-vue/node_modules
+
+# Environment
+.env
+
+# macOS
+.DS_Store

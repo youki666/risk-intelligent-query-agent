@@ -280,3 +280,14 @@ POST /api/query
 | 流式通信 | SSE (Server-Sent Events) + LangGraph custom stream mode |
 | 权限体系 | RBAC + 数据范围 + 场景鉴权 + 字段脱敏 |
 | 容器化 | Docker + docker-compose |
+
+
+tunnel: fastapi-tunnel
+credentials-file: /Users/yangjing/.cloudflared/ea0d0068-3ff1-4644-bf80-e58646fe75ef.json
+
+ingress:
+  - hostname: risk-query-agent.vercel.app
+    service: http://localhost:8000
+  - service: http_status:404
+
+cloudflared tunnel route dns fastapi-tunnel risk-query-agent.vercel.app

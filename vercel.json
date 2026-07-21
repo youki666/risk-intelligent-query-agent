@@ -1,0 +1,22 @@
+{
+  "services": {
+    "my_frontend": {
+      "root": "frontend-vue",
+      "framework": "vue"
+    },
+    "my_backend": {
+      "root": "backend",
+      "entrypoint": "main:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "my_backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "my_frontend" }
+    }
+  ]
+}

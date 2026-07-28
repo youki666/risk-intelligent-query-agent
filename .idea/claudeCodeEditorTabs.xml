@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ClaudeCodeEditorTabs">
-    <option name="activeSessionId" value="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" />
+    <option name="activeSessionId" value="0144c6ef-5eb6-4632-8147-3c80a8346976" />
     <option name="openSessionIds">
       <list>
-        <option value="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" />
+        <option value="0144c6ef-5eb6-4632-8147-3c80a8346976" />
       </list>
     </option>
     <option name="sessionPaths">
       <map>
-        <entry key="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" value="/sessions/aad9b08a-e92f-4e0d-93af-731009ea1170" />
+        <entry key="0144c6ef-5eb6-4632-8147-3c80a8346976" value="/sessions/fe10071b-63df-491a-8792-5a1ad7d1fd05" />
       </map>
     </option>
     <option name="sessionTitles">
       <map>
-        <entry key="6768ed63-1a87-4348-a4c0-ffaf7bb5f50b" value="python -m app.scripts.build_meta_knowledge -c conf" />
+        <entry key="0144c6ef-5eb6-4632-8147-3c80a8346976" value="我把jwt配置该成.env了。现在无效的认证令牌，找出问题并修复" />
       </map>
     </option>
   </component>

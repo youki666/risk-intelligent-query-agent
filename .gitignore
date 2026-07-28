@@ -12,7 +12,7 @@ wheels/
 # Logs
 logs/
 *.log
-docker
+docker/embedding
 
 frontend/node_modules
 frontend-vue/node_modules

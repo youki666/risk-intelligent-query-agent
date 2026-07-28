@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Copy, UserRound } from "lucide-vue-next";
+import { Bot, ChevronDown, Copy, UserRound } from "lucide-vue-next";
 import { ref } from "vue";
 import { cn, formatTime, toClipboardText } from "../lib/format";
 import type { ChatMessage } from "../types/agent";
@@ -11,9 +11,11 @@ const props = defineProps<{
 }>();
 
 const copied = ref(false);
+const showExplanation = ref(true);
+const showSql = ref(false);
 
 async function copy() {
-  const text = props.message.result ? toClipboardText(props.message.result) : props.message.content;
+  const text = props.message.sql ? toClipboardText(props.message.sql) : props.message.content;
   await navigator.clipboard.writeText(text);
   copied.value = true;
   setTimeout(() => (copied.value = false), 1500);
@@ -53,11 +55,50 @@ async function copy() {
           v-if="message.error"
           class="mt-3 border border-tomato/30 bg-tomato/10 px-3 py-2 text-sm text-tomato"
         >
-          {{ message.error }}
+          查询未完全成功：{{ message.error }}
+        </div>
+
+        <!-- SQL (collapsible, for history messages) -->
+        <div v-if="message.role !== 'user' && message.sql && message.status === 'done'" class="mt-3">
+          <button
+            type="button"
+            @click="showSql = !showSql"
+            class="flex items-center gap-2 text-xs font-semibold text-ink/50 hover:text-ink"
+          >
+            <ChevronDown :class="cn('h-3.5 w-3.5 transition', showSql ? 'rotate-180' : '')" />
+            查看 SQL
+          </button>
+          <pre v-if="showSql" class="mt-2 overflow-x-auto border border-ink/10 bg-ink/5 px-3 py-2 text-xs leading-relaxed text-ink/70">{{ message.sql }}</pre>
         </div>
 
         <StepRail v-if="message.role !== 'user'" :steps="message.steps ?? []" />
         <ResultTable v-if="message.role !== 'user' && message.result !== undefined" :data="message.result" />
+
+        <!-- Explanation Section -->
+        <div v-if="message.role !== 'user' && message.explanation && message.status === 'done'" class="mt-4 space-y-3 border-t border-ink/10 pt-4">
+          <button
+            type="button"
+            @click="showExplanation = !showExplanation"
+            class="flex w-full items-center justify-between text-sm font-semibold text-ink/70 hover:text-ink"
+          >
+            <span>查询解释</span>
+            <ChevronDown :class="cn('h-4 w-4 transition', showExplanation ? 'rotate-180' : '')" />
+          </button>
+          <div v-if="showExplanation" class="space-y-3">
+            <details v-if="message.explanation.sql_explanation" class="group" open>
+              <summary class="cursor-pointer text-sm font-semibold text-moss">SQL 解释</summary>
+              <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ message.explanation.sql_explanation }}</p>
+            </details>
+            <details v-if="message.explanation.metric_explanation" class="group" open>
+              <summary class="cursor-pointer text-sm font-semibold text-moss">指标定义</summary>
+              <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ message.explanation.metric_explanation }}</p>
+            </details>
+            <details v-if="message.explanation.result_explanation" class="group" open>
+              <summary class="cursor-pointer text-sm font-semibold text-moss">结果解释</summary>
+              <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ message.explanation.result_explanation }}</p>
+            </details>
+          </div>
+        </div>
 
         <div
           :class="cn('mt-3 text-xs', message.role === 'user' ? 'text-parchment/55' : 'text-ink/45')"

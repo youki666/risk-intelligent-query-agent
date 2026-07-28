@@ -54,6 +54,41 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
             </div>
           )}
 
+          {!isUser && message.sql && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs font-semibold text-ink/50 hover:text-ink/75">生成 SQL</summary>
+              <pre className="mt-2 overflow-auto border border-ink/10 bg-white/55 px-3 py-2 text-xs leading-relaxed text-ink/75">
+                {message.sql}
+              </pre>
+            </details>
+          )}
+
+          {!isUser && message.explanation && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs font-semibold text-ink/50 hover:text-ink/75">结果解释</summary>
+              <div className="mt-2 space-y-3 border border-ink/10 bg-white/55 px-3 py-2">
+                {message.explanation.sql_explanation && (
+                  <div>
+                    <div className="text-xs font-semibold text-ink/55">SQL 解读</div>
+                    <p className="text-sm leading-relaxed text-ink/80">{message.explanation.sql_explanation}</p>
+                  </div>
+                )}
+                {message.explanation.metric_explanation && (
+                  <div>
+                    <div className="text-xs font-semibold text-ink/55">指标说明</div>
+                    <p className="text-sm leading-relaxed text-ink/80">{message.explanation.metric_explanation}</p>
+                  </div>
+                )}
+                {message.explanation.result_explanation && (
+                  <div>
+                    <div className="text-xs font-semibold text-ink/55">结果分析</div>
+                    <p className="text-sm leading-relaxed text-ink/80">{message.explanation.result_explanation}</p>
+                  </div>
+                )}
+              </div>
+            </details>
+          )}
+
           {!isUser && <StepRail steps={message.steps} />}
           {!isUser && message.result !== undefined && <ResultTable data={message.result} />}
 

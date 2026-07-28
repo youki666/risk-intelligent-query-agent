@@ -118,12 +118,28 @@ export default function App() {
             };
           }
 
-          return {
-            ...message,
-            status: "error",
-            content: "这次查询没有成功。",
-            error: event.message,
-          };
+          if (event.type === "explanation") {
+            return {
+              ...message,
+              explanation: {
+                sql_explanation: event.sql_explanation,
+                metric_explanation: event.metric_explanation,
+                result_explanation: event.result_explanation,
+              },
+            };
+          }
+
+          if (event.type === "done") {
+            return {
+              ...message,
+              status: "done",
+              content: event.content || message.content,
+              sql: event.sql,
+              steps: event.steps?.length ? event.steps : message.steps,
+            };
+          }
+
+          return message;
         }),
       );
     };

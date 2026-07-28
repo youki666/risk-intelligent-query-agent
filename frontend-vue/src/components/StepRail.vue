@@ -21,6 +21,7 @@ const pipeline: (string | string[])[] = [
   "校验SQL",
   "校正SQL",
   "执行SQL",
+  "权限结果校验",
 ];
 
 const NODE_GAP = 28;

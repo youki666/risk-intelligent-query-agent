@@ -9,6 +9,7 @@ export type ProgressEvent = {
 export type ResultEvent = {
   type: "result";
   data: unknown;
+  sql?: string;
 };
 
 export type ErrorEvent = {
@@ -24,12 +25,36 @@ export type PermissionEvent = {
   message: string;
 };
 
-export type AgentEvent = ProgressEvent | ResultEvent | ErrorEvent | PermissionEvent;
+export type ExplanationEvent = {
+  type: "explanation";
+  sql_explanation?: string;
+  metric_explanation?: string;
+  result_explanation?: string;
+};
+
+export type DoneEvent = {
+  type: "done";
+  rows: number;
+  error: string;
+  sql: string;
+  content: string;
+  result_sample: unknown[];
+  steps: { step: string; status: string }[];
+  explanation: ExplanationEvent | null;
+};
+
+export type AgentEvent = ProgressEvent | ResultEvent | ErrorEvent | PermissionEvent | ExplanationEvent | DoneEvent;
 
 export type StepState = {
   step: string;
   status: ProgressStatus;
   updatedAt: number;
+};
+
+export type Explanation = {
+  sql_explanation?: string;
+  metric_explanation?: string;
+  result_explanation?: string;
 };
 
 export type ChatMessage = {
@@ -41,4 +66,16 @@ export type ChatMessage = {
   steps?: StepState[];
   result?: unknown;
   error?: string;
+  explanation?: Explanation;
+  sessionId?: string;
+  sql?: string;
+  resultSummary?: string;
+};
+
+export type SessionInfo = {
+  session_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
 };

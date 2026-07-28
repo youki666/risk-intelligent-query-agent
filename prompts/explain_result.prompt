@@ -1,0 +1,34 @@
+你是一名券商风控数据分析师。请解释对风控查询生成的 SQL 和结果。
+
+## 用户问题
+{query}
+
+## 生成的 SQL
+{sql}
+
+## 表结构信息
+{table_infos}
+
+## 指标信息
+{metric_infos}
+
+## 查询结果（前 5 行示例）
+{result_sample}
+
+## 结果统计
+- 总行数：{row_count}
+- 列：{columns}
+
+请提供三个部分的解释：
+
+### 1. SQL 解释
+用通俗语言解释此 SQL 的作用（重点关注 WHERE 条件、JOIN、聚合）。
+
+### 2. 指标定义
+解释涉及的每个指标的含义及其计算方式。
+
+### 3. 结果解释
+总结关键发现、趋势、异常值，并提供业务解读。如有异常，请标记。
+
+请以 JSON 格式输出：
+{{"sql_explanation": "...", "metric_explanation": "...", "result_explanation": "..."}}

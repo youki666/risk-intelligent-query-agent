@@ -28,12 +28,42 @@ export type PermissionEvent = {
   message: string;
 };
 
-export type AgentEvent = ProgressEvent | ResultEvent | ErrorEvent | PermissionEvent;
+export type ExplanationEvent = {
+  type: "explanation";
+  sql_explanation: string;
+  metric_explanation: string;
+  result_explanation: string;
+};
+
+export type DoneEvent = {
+  type: "done";
+  rows: number;
+  error: string;
+  sql: string;
+  content: string;
+  result_sample: unknown[];
+  steps: StepState[];
+  explanation: ExplanationEvent | null;
+};
+
+export type AgentEvent =
+  | ProgressEvent
+  | ResultEvent
+  | ErrorEvent
+  | PermissionEvent
+  | ExplanationEvent
+  | DoneEvent;
 
 export type StepState = {
   step: string;
   status: ProgressStatus;
   updatedAt: number;
+};
+
+export type Explanation = {
+  sql_explanation: string;
+  metric_explanation: string;
+  result_explanation: string;
 };
 
 export type ChatMessage = {
@@ -45,4 +75,8 @@ export type ChatMessage = {
   steps?: StepState[];
   result?: unknown;
   error?: string;
+  /** 结果解释（来自 explanation 事件） */
+  explanation?: Explanation;
+  /** SQL 文本（来自 done 事件，用于历史回放） */
+  sql?: string;
 };

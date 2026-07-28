@@ -11,7 +11,11 @@ export function formatTime(timestamp: number) {
 
 export function summarizeResult(data: unknown) {
   if (Array.isArray(data)) {
-    return data.length > 0 ? `查询完成，共 ${data.length} 行结果。` : "查询完成，结果为空。";
+    if (data.length === 0) return "查询完成，结果为空。";
+    const cols = Object.keys(data[0] || {});
+    const colPreview = cols.slice(0, 8).join("、");
+    const more = cols.length > 8 ? ` 等 ${cols.length} 列` : "";
+    return `查询完成，共 ${data.length} 行。列：${colPreview}${more}`;
   }
 
   if (data && typeof data === "object") {

@@ -1,0 +1,64 @@
+dataset_name: "basic_queries"
+description: "Basic risk-control queries for evaluation"
+
+questions:
+  - id: "basic_001"
+    query: "查询北京中关村营业部近一周的大额卖出交易"
+    expected_tables: ["fact_trade", "dim_customer", "dim_branch"]
+    expected_metrics: ["大额交易笔数"]
+    expected_result_count: [0, 1000]
+    tags: ["大额交易", "营业部"]
+
+  - id: "basic_002"
+    query: "统计各营业部2026年7月的异常交易笔数"
+    expected_tables: ["fact_trade", "dim_branch"]
+    expected_metrics: ["异常交易笔数"]
+    tags: ["聚合", "营业部", "异常交易"]
+
+  - id: "basic_003"
+    query: "查询高风险客户陈强的交易记录"
+    expected_tables: ["fact_trade", "dim_customer"]
+    expected_metrics: []
+    tags: ["客户", "高风险"]
+
+  - id: "basic_004"
+    query: "统计2026年7月各营业部的总成交金额，按金额从高到低排序"
+    expected_tables: ["fact_trade", "dim_branch"]
+    expected_metrics: ["总成交金额"]
+    tags: ["聚合", "排序", "营业部"]
+
+  - id: "basic_005"
+    query: "查询近一个月买入金额最大的10笔交易"
+    expected_tables: ["fact_trade"]
+    expected_metrics: ["买入总额"]
+    tags: ["排序", "大额"]
+
+  - id: "basic_006"
+    query: "统计各行业的大额交易笔数和总金额"
+    expected_tables: ["fact_trade", "dim_security"]
+    expected_metrics: ["大额交易笔数", "大额交易总额"]
+    tags: ["聚合", "行业"]
+
+  - id: "basic_007"
+    query: "查询休眠账户近一周的交易情况"
+    expected_tables: ["fact_trade", "dim_account"]
+    expected_metrics: ["休眠账户交易笔数"]
+    tags: ["账户", "休眠"]
+
+  - id: "basic_008"
+    query: "统计各风险等级客户的融资余额合计"
+    expected_tables: ["dim_customer", "dim_account"]
+    expected_metrics: ["融资余额合计"]
+    tags: ["聚合", "信用风险"]
+
+  - id: "basic_009"
+    query: "查询2026年7月自营标的的异常交易"
+    expected_tables: ["fact_trade", "dim_security"]
+    expected_metrics: ["异常交易笔数"]
+    tags: ["自营", "异常交易"]
+
+  - id: "basic_010"
+    query: "统计近一周各营业部对倒交易笔数"
+    expected_tables: ["fact_trade", "dim_branch"]
+    expected_metrics: ["对倒交易笔数"]
+    tags: ["对倒交易", "营业部"]

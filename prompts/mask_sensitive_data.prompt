@@ -1,0 +1,22 @@
+你是一名数据安全专家。请检查 SQL 查询结果的列名和示例值，识别包含敏感信息的字段，并为每个敏感字段输出脱敏规则。
+
+## 查询结果（列名列表 + 前 3 行示例）
+{result_sample}
+
+## 脱敏规则说明
+- encrypt: 证件号、身份证号等需要完全加密的字段（如 cert_no、id_card、identity_no）
+- last4: 手机号等只需要保留后 4 位的字段（如 phone、mobile、tel）
+- mask: 姓名、地址等需要部分脱敏的字段（如 name、address）
+
+## 识别要求
+1. 根据列名判断：列名中包含 cert、id_card、identity、phone、mobile、tel、name、address 等关键词的字段
+2. 根据值判断：示例值看起来像证件号（18位数字/字母）、手机号（11位数字）等
+3. 已经在权限配置中标记为 masked_columns 的字段不需要再次输出
+
+## 已脱敏字段（跳过）
+{masked_columns}
+
+请以 JSON 格式输出，只包含需要脱敏的字段：
+{{"sensitive_columns": [{{"column": "字段名", "mask_type": "encrypt|last4|mask", "reason": "判断依据"}}]}}
+
+如果没有发现新的敏感字段，返回：{{"sensitive_columns": []}}
